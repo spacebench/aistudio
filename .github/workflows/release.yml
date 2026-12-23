@@ -1,7 +1,6 @@
 # Makes a new version. Started by hand: Actions page → release → Run workflow.
-# The version is the one in Cargo.toml, its notes are in CHANGELOG.md. Tests and builds on the three systems;
-# once Linux and Windows pass, the version is tagged and put on the Releases page. A Mac version that fails (GitHub
-# often has no free Mac) is left out: "Re-run failed jobs" adds it later.
+# The version is the one in Cargo.toml, its notes are in CHANGELOG.md. Tests and builds on Linux and Windows; once both
+# pass, the version is tagged and put on the Releases page. No Mac version: Mac users build from the source.
 name: release
 on:
   workflow_dispatch:
@@ -50,7 +49,6 @@ jobs:
           # Not the latest: programs built there do not start on a system with an older glibc.
           - { os: ubuntu-24.04, name: linux, exe: "" }
           - { os: windows-latest, name: windows, exe: ".exe" }
-          - { os: macos-latest, name: mac, exe: "" }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     defaults:
@@ -107,8 +105,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    # Also when a build failed: the first step below says which ones it can't do without.
-    if: ${{ !cancelled() && inputs.publish && needs.check.result == 'success' }}
+    if: ${{ inputs.publish }}
     needs: [check, build]
     runs-on: ubuntu-latest
     permissions:
@@ -129,11 +126,4 @@ jobs:
           # The part of CHANGELOG.md about this version.
           awk -v v="## ${TAG#v} " 'index($0, "## ") == 1 { on = index($0, v) == 1; next } on' CHANGELOG.md > notes.md
           test -s notes.md
-          [ -f files/studio-mac.tar.gz ] || printf '\nThere is no Mac version of this release yet.\n' >> notes.md
-          if gh release view "$TAG" > /dev/null 2>&1; then
-            # Run again, for the Mac version.
-            gh release upload "$TAG" files/* --clobber
-            gh release edit "$TAG" --notes-file notes.md
-          else
-            gh release create "$TAG" files/* --target "$GITHUB_SHA" --title "SpaceBench AI Studio ${TAG#v}" --notes-file notes.md
-          fi
+          gh release create "$TAG" files/* --target "$GITHUB_SHA" --title "SpaceBench AI Studio ${TAG#v}" --notes-file notes.md

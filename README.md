@@ -11,8 +11,8 @@ edit, mix and export them. Use the desktop app, or let an AI agent such as Claud
 - **Arrange:** find the sections of a song and put them in a new order.
 - **Export:** FLAC, MP3, OGG or WAV; seamless loops; stems and MIDI for a DAW; layers for games.
 
-This is a prototype. It is used on Linux with an NVIDIA card. Windows and macOS versions are built and tested
-automatically, but nobody has used them by hand yet.
+This is a prototype. It is used on Linux with an NVIDIA card. The Windows version is built and tested
+automatically, but nobody has used it by hand yet. There is no Mac download; it can be built from the source.
 
 ## Install
 
@@ -23,8 +23,6 @@ Download it from the [Releases page](https://github.com/spacebench/aistudio/rele
 - **The first song** downloads about 9 GB and takes a while. After that, loading the model takes about 1.5 minutes, and
   songs are made faster than they play (measured on an RTX 3060).
 - **Windows** warns at the first start, because the program is not signed.
-- **macOS** refuses to open it, for the same reason. Allow the folder once in Terminal, then start `studio-gui`:
-  `xattr -dr com.apple.quarantine /path/to/studio-mac`
 
 ## Use it with an AI agent
 
