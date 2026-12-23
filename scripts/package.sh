@@ -31,6 +31,6 @@ Windows warns at the first start, because this program is not signed. macOS refu
 Terminal, then start it:
   xattr -dr com.apple.quarantine "<this folder>"
 
-Windows and macOS builds are made automatically and have not been tried by hand yet.
+All builds are made automatically. The Windows one has not been tried by hand yet.
 EOF
 echo "$OUT: $(du -sh "$OUT" | cut -f1)"

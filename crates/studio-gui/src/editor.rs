@@ -645,7 +645,7 @@ fn sound_panel(s: &State, song: &Song, e: &Editor) -> El {
         out = out.child(waves).child(row().gap(12.0).flex_wrap().children(Patch::PARAMS.iter().map(|p| knob(format!("ed-s/{}", p.key), p, (p.get)(&e.synth), move |e, v| *(p.get_mut)(&mut e.synth) = v))));
         if s.soundfont {
             let sampled = song.midi.iter().find(|m| m.id == e.track).filter(|m| m.synth.is_none()).map(|m| m.program);
-            let mut row = row().gap(4.0).items_center().child(label("Sampled").w(60.0));
+            let mut row = row().gap(4.0).items_center().flex_wrap().child(label("Sampled").w(60.0));
             for (program, name) in crate::INSTRUMENTS {
                 row = row.child(chip(format!("ed-gm/{program}"), name, sampled == Some(program)).px(5.0).on_press(move |s: &mut State| s.use_program(program)));
             }
