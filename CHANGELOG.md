@@ -4,9 +4,6 @@ The notes shown on the Releases page.
 
 ## 0.1.2 (2026-12-23)
 
-- macOS: splitting songs and turning tracks into notes work. The window has a normal title bar, whose buttons no longer
-  cover the caption field. Tried by hand on Apple silicon; thanks to pandodavinci.
-- macOS still refuses to open the unsigned download at first: `READ ME FIRST.txt` gives the command that allows it.
 - Small windows: buttons and sliders of the editor, sound, effects, export and game panels are no longer cut off.
 - Security: Studio refuses requests from web pages open in your browser.
 - Linux: built for older systems too, from glibc 2.39 (Ubuntu 24.04) on.
