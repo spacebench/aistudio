@@ -83,6 +83,7 @@ means the one open in the app.
 |---|---|---|
 | App with server, server alone, or app alone | `run.sh`, `run.ps1`, `api.rs` `start_server` | ✅ Linux; ⬜ Windows |
 | The GPU is freed when idle, on exit and after a crash | `state.rs`, `process.rs` | ✅ Linux; ⬜ Windows |
+| Web pages cannot use the server: another `Host` or `Origin` is refused, for REST, events and MCP | `api.rs` `local_only` | ✅ tests |
 | A folder to give away, with nothing else to install | `package.sh` | 🟡 ⬜ on an empty computer |
 | Tests on Linux for every code change; a release, started by hand, tests and builds for Linux, Windows and macOS, then tags and publishes; without the Mac version if only that fails | `tests.yml`, `release.yml` | 🟡 the release has not been run in this form |
 | The app used by hand on Windows or macOS | | 🟡 macOS 27 on Apple silicon: generate, split, notes, export, every panel at the smallest window size; ⬜ Windows |

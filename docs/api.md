@@ -1,6 +1,7 @@
 # HTTP API
 
 Base: `http://127.0.0.1:7777`. JSON bodies use the types in `crates/studio-core/src/lib.rs`.
+Only for programs on this computer: another `Host`, or a web page's `Origin`, gets a 403.
 Clients read audio files directly from the paths in `Song.audio` and `Track.path`.
 
 | Method | Path | Body → Response |

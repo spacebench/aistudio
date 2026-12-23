@@ -62,6 +62,11 @@ async fn serve(listener: tokio::net::TcpListener, app: axum::Router, stopping: s
     Ok(())
 }
 
+/// Everything the server answers: REST, events and MCP, to programs on this computer only.
+fn app(state: state::Shared, stopping: studio_engine::CancellationToken) -> axum::Router {
+    api::routes().merge(mcp::routes(state.clone(), stopping)).with_state(state).layer(axum::middleware::from_fn(api::local_only))
+}
+
 #[tokio::main]
 async fn main() -> Result<()> {
     let args = Args::parse();
@@ -100,7 +105,7 @@ async fn main() -> Result<()> {
         .on_request(())
         .on_response(tower_http::trace::DefaultOnResponse::new().level(tracing::Level::INFO));
     let stopping = studio_engine::CancellationToken::new();
-    let app = api::routes().merge(mcp::routes(state.clone(), stopping.clone())).with_state(state.clone()).layer(trace);
+    let app = app(state.clone(), stopping.clone()).layer(trace);
     let listener = match tokio::net::TcpListener::bind(("127.0.0.1", port)).await {
         Ok(l) => l,
         Err(e) if e.kind() == std::io::ErrorKind::AddrInUse => {

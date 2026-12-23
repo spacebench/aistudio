@@ -2,8 +2,9 @@
 
 use axum::{
     Json, Router,
-    extract::{Path, Query, State, WebSocketUpgrade, ws::Message},
-    http::StatusCode,
+    extract::{Path, Query, Request, State, WebSocketUpgrade, ws::Message},
+    http::{StatusCode, Uri, header, uri::Authority},
+    middleware::Next,
     response::{IntoResponse, Response},
     routing::{get, patch, post},
 };
@@ -39,6 +40,17 @@ pub fn routes() -> Router<Shared> {
         .route("/api/view", get(view).put(set_view))
         .route("/api/agent/undo", post(undo))
         .route("/api/agent/redo", post(redo))
+}
+
+/// Only programs on this computer may use the server. A web page the user has open could otherwise reach it: under a
+/// name of its own that points to 127.0.0.1 (seen in `Host`), or directly (seen in `Origin`, which browsers add).
+pub async fn local_only(req: Request, next: Next) -> Response {
+    let local = |host: Option<&str>| matches!(host, Some("127.0.0.1" | "localhost" | "[::1]"));
+    let host = req.headers().get(header::HOST).and_then(|h| h.to_str().ok()?.parse::<Authority>().ok());
+    let origin_ok = req.headers().get_all(header::ORIGIN).iter()
+        .all(|o| local(o.to_str().ok().and_then(|o| o.parse::<Uri>().ok()).as_ref().and_then(|u| u.host())));
+    if local(host.as_ref().map(|h| h.host())) && origin_ok { return next.run(req).await; }
+    ApiError(StatusCode::FORBIDDEN, "only programs on this computer may use Studio".into()).into_response()
 }
 
 pub struct ApiError(StatusCode, String);

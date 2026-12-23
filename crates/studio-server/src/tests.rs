@@ -1117,3 +1117,30 @@ async fn a_client_that_never_hangs_up_does_not_keep_the_server() {
     stopping.cancel();
     tokio::time::timeout(Duration::from_secs(8), served).await.expect("it hangs").unwrap().unwrap();
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn web_pages_cannot_use_the_server() {
+    let (state, _fake) = server();
+    let app = crate::app(state, CancellationToken::new());
+    let ask = async |method: &str, path: &str, headers: &[(&str, &str)]| {
+        let mut req = Request::builder().method(method).uri(path);
+        for (k, v) in headers { req = req.header(*k, *v); }
+        app.clone().oneshot(req.body(Body::empty()).unwrap()).await.unwrap().status()
+    };
+    for host in ["127.0.0.1:7777", "localhost:7777", "localhost", "[::1]:7777"] {
+        assert_eq!(ask("GET", "/api/songs", &[("host", host)]).await, StatusCode::OK, "{host}");
+    }
+    let here = ("host", "127.0.0.1:7777");
+    assert_eq!(ask("GET", "/api/songs", &[here, ("origin", "http://localhost:7777")]).await, StatusCode::OK);
+    // A name that points to this computer, or none.
+    for host in ["evil.example:7777", "localhost.evil.example", "127.0.0.1.evil.example:7777", "127.0.0.1@evil.example"] {
+        assert_eq!(ask("GET", "/api/songs", &[("host", host)]).await, StatusCode::FORBIDDEN, "{host}");
+    }
+    assert_eq!(ask("GET", "/api/songs", &[]).await, StatusCode::FORBIDDEN);
+    // A page that asks directly: browsers send such requests, and open such WebSockets, without asking first.
+    for origin in ["https://evil.example", "http://localhost.evil.example", "null"] {
+        for (method, path) in [("POST", "/api/models/unload"), ("GET", "/api/events"), ("POST", "/mcp")] {
+            assert_eq!(ask(method, path, &[here, ("origin", origin)]).await, StatusCode::FORBIDDEN, "{origin} {path}");
+        }
+    }
+}
