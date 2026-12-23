@@ -47,7 +47,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-latest, name: linux, exe: "" }
+          # Not the latest: programs built there do not start on a system with an older glibc.
+          - { os: ubuntu-24.04, name: linux, exe: "" }
           - { os: windows-latest, name: windows, exe: ".exe" }
           - { os: macos-latest, name: mac, exe: "" }
     runs-on: ${{ matrix.os }}
@@ -68,8 +69,8 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             target
-          key: ${{ matrix.name }}-${{ hashFiles('Cargo.lock') }}
-          restore-keys: ${{ matrix.name }}-
+          key: ${{ matrix.os }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: ${{ matrix.os }}-
       - name: Test
         run: |
           set +e
